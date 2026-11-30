@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: payments-app-eks
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Tensony/lab2-eks-gitops.git
+    targetRevision: practice-rebuild
+    path: eks-manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: payments-app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
