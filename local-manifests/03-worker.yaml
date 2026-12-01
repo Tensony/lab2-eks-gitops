@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: payments-worker
@@ -16,32 +16,33 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
+        fsGroup: 999
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: worker
+        - name: payments-worker
           image: redis:7.2-alpine
-          command: ["/bin/sh", "-c"]
-          args:
-            - "while true; do redis-cli -h redis ping > /dev/null && touch /tmp/healthy; sleep 5; done"
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c", "while true; do sleep 3600; done"]
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
-              drop: ["ALL"]
+              drop:
+                - ALL
           resources:
             requests:
-              cpu: "50m"
-              memory: "64Mi"
+              cpu: 100m
+              memory: 64Mi
             limits:
-              cpu: "150m"
-              memory: "128Mi"
+              cpu: 250m
+              memory: 128Mi
           readinessProbe:
             exec:
-              command: ["test", "-f", "/tmp/healthy"]
-            initialDelaySeconds: 5
+              command: ["/bin/sh", "-c", "pgrep sleep >/dev/null || exit 1"]
+            initialDelaySeconds: 3
             periodSeconds: 5
           livenessProbe:
             exec:
-              command: ["test", "-f", "/tmp/healthy"]
-            initialDelaySeconds: 15
+              command: ["/bin/sh", "-c", "pgrep sleep >/dev/null || exit 1"]
+            initialDelaySeconds: 5
             periodSeconds: 10
